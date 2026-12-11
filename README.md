@@ -17,11 +17,10 @@ otn --line 42 rwendell@piccolo:~/src/x.go
 go install github.com/rwendell/nvim-otn/cmd/otn@latest
 ```
 
-The repository is private, so set `GOPRIVATE=github.com/rwendell/*` or build
-from a clone:
+Or build from a clone:
 
 ```sh
-git clone git@github.com:rwendell/nvim-otn.git
+git clone https://github.com/rwendell/nvim-otn.git
 cd nvim-otn
 make build
 install -m 755 otn ~/.local/bin/otn
@@ -76,3 +75,8 @@ make build   # ./otn
 make test
 make install
 ```
+
+## License
+
+MIT
+
