@@ -1,109 +1,92 @@
 # Design
 
-## Problem
+## Goal
 
-Using Neovim on the homelab from another device currently means:
+A one-command, zero-state way to open the remote Neovim dashboard or a remote
+file/directory from any shell.
 
-```sh
-ssh rwendell@piccolo
-cd ~/Projects/some-project
-nvim
 ```
-
-For a plain `ssh rwendell@piccolo`, Neovim starts in the remote home and shows
-the dashboard. The friction is jumping to a specific project or file, not
-editing once Neovim is running.
-
-`nvim-otn` is a small launcher for the remote workflow. It deliberately does
-not keep sessions alive; when Neovim exits, the SSH session exits.
-
-## Goals
-
-- Open a remote file, directory, or the normal Neovim dashboard with one command.
-- Use `~/.ssh/config` as the source of hosts; no separate config file.
-- Use the SSH target syntax: `host` or `host:path`, including `user@host`.
-- Let the remote Neovim config own the editor, dashboard, file browser, plugins,
-  and LSP.
-- Pass remote paths through as written; no hidden project root.
-- Stay a single Go binary with no daemon and no config file.
+local terminal ──ssh──▶ sshd ──▶ nvim (remote config, dashboard, plugins)
+```
 
 ## Non-goals
 
-- tmux, abduco, dtach, or any session persistence.
-- Project pickers, project lists, shell mode, or local/remote path mapping.
+- Session persistence or reconnects.
+- Project pickers, lists, shell mode, or local/remote path mapping.
 - File sync, SSHFS, or a remote language-server protocol.
-- A GUI or browser UI.
-- Managing SSH keys, hosts, or authentication.
+- A browser UI.
 - A Neovim plugin. This is a launcher; a plugin would only wrap it.
 
 ## UX
 
 ```
-otn                             pick a host, then open Neovim (dashboard)
-otn rwendell@piccolo            open Neovim in the remote home
+otn                             pick a host, then open the dashboard
+otn rwendell@piccolo            open the dashboard in the remote home
 otn rwendell@piccolo:/path      open a remote file or directory
-otn rwendell@piccolo:~/path     open a home-relative remote path
-otn rwendell@piccolo:path       path relative to the remote home
 otn --line N host:path          open a file at a line
 ```
 
-The default flow with no path is the dashboard: SSH to the host, run `nvim`
-with no arguments, and let the remote config show Snacks (or whatever the
-config's dashboard is). There is no `cd` in that case.
+No path means the dashboard, not a project picker: SSH to the host and run
+`nvim` with no arguments. The remote config shows Snacks (or whatever its
+dashboard is).
 
-`host:path` is scp-like. The path is a normal remote path: relative paths start
-in the remote home, `~/...` is the home, and `/...` is absolute. `/projects`
-and `~/Projects` are different paths because they have different anchors; use
-the one you mean. There is no implicit `~/Projects` prefix.
+## How it works
 
-## Architecture
-
-1. Find the host:
-   - the first positional (which may be `host:path`);
-   - otherwise parse `~/.ssh/config` (including `Include`), show concrete Host
-     aliases in `fzf`, and pick one.
-2. Split `host:path` if present. No path means the dashboard.
+1. Find the host: the first positional (`host` or `host:path`), or pick a
+   concrete alias from `~/.ssh/config`.
+2. Split `host:path`. No path means the dashboard.
 3. Build one remote shell command:
    - no path: `exec nvim`
-   - directory: `cd <target> && exec nvim .`
+   - directory: `cd <path> && exec nvim .`
    - file: `cd <dirname> && exec nvim [+line] <basename>`
-4. Run `ssh -t <host> <remote command>` with the user's terminal attached.
+4. Run `ssh -t <host> <command>` with the terminal attached.
 
-No state is written. The remote Neovim uses its normal config and plugins, so
-the dashboard, file browser, LSP, and formatting are unchanged.
-
-## Configuration
-
-There is no `otn` config file. Hosts, users, ports, keys, `ProxyJump`,
-`ControlMaster`, and Tailscale stay in `~/.ssh/config`. The picker is `fzf`; the
-remote command is `nvim`.
+No state is written, no process is left behind, and the remote Neovim config is
+the only source of editor behavior.
 
 ## Paths
 
-Paths are passed through as written:
+`host:path` is scp-like. The path is passed through as written:
 
-| Argument | Remote target |
+| Argument | Opens |
 | --- | --- |
-| `host` | remote home, dashboard |
-| `host:Projects/foo` | `~/Projects/foo` |
-| `host:~/Projects/foo` | `~/Projects/foo` |
-| `host:/projects/foo` | `/projects/foo` |
+| `host` | Remote home; dashboard. |
+| `host:Projects/site` | `~/Projects/site` |
+| `host:~/Projects/site` | `~/Projects/site` |
+| `host:/srv/site` | `/srv/site` |
 
-Relative, `~/`, and `/` paths are all valid because they are normal Unix paths,
-not different `otn` syntaxes. There is no local path mapping.
+Relative paths start in the remote home; `~/` is the home; `/` is absolute.
+There is no hidden `~/Projects` root, so `/projects` and `~/Projects` are
+different paths, not two syntaxes for the same thing.
+
+## Hosts
+
+`otn` parses `~/.ssh/config` and follows `Include` files. It keeps concrete
+`Host` aliases and skips wildcard patterns. SSH itself resolves users, ports,
+keys, `ProxyJump`, `ControlMaster`, and Tailscale. An explicit `user@host` also
+works.
+
+## Decisions
+
+- **Dashboard default.** The dashboard already browses projects; a separate
+  picker/list is redundant.
+- **No config file.** Hosts come from SSH config; the two knobs that remain are
+  `--line` and `--version`.
+- **No daemon.** The SSH session is the only lifetime; when Neovim exits, the
+  process exits.
+- **Not a plugin.** The tool must work outside Neovim.
 
 ## Open questions
 
-- Should the host picker also show hosts from `~/.ssh/known_hosts`? SSH config
-  is the explicit list; known_hosts is usually noise.
+- Should a missing remote path fail or fall back to the dashboard? Current
+  behavior is a clear failure.
 - Should the launcher set a terminal title or forward clipboard through OSC52?
   The remote Neovim config can own this.
 - Should `--mosh` or `--hc` be an option for roaming? Mosh adds scrollback and
-  Neovim rendering caveats; keep it out unless real latency/roaming pain shows up.
+  Neovim rendering caveats; keep it out unless latency/roaming becomes a real
+  problem.
 - Windows: the binary is pure Go, but `fzf`, SSH, and path parsing need testing
   from PowerShell/WSL.
-- Should a missing remote path fall back to the home dashboard or fail? Current
-  behavior fails with a clear message.
 - Should there be a `:Otn` Neovim command that shells out to the binary? That is
   a wrapper, not the core tool.
 
@@ -111,11 +94,8 @@ not different `otn` syntaxes. There is no local path mapping.
 
 Repository: `nvim-otn`. Binary: `otn` (over the network).
 
-The name is unique in the Neovim ecosystem: `hop` is the Hop motion plugin,
-`outpost.nvim` is remote machine development, `roam` is associated with
-org-roam.nvim, and `trek` is already a binary in Fedora's bsd-games package.
-
-No `otn` command exists on piccolo, macchiato, or redeye, Fedora has no
-`/usr/bin/otn`, and there is no `otn` npm package or `otn nvim` project. The
-`nvim-` prefix matches tools like `nvim-remote` and `nvim-qt`; the `.nvim`
-suffix would imply a Lua plugin loaded inside Neovim.
+`hop` is the Hop motion plugin, `outpost.nvim` is remote machine development,
+`roam` is associated with org-roam.nvim, and `trek` is a Fedora bsd-games
+binary. `otn` has no Neovim project, no Fedora binary, and no binary on
+piccolo/macchiato/redeye. The `nvim-` prefix matches tools like `nvim-remote`
+and `nvim-qt`; `.nvim` would imply a Lua plugin.
