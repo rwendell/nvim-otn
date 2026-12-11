@@ -8,7 +8,6 @@ daemon, or session manager.
 otn                                      # pick a host, open the dashboard
 otn rwendell@piccolo                     # dashboard in the remote home
 otn rwendell@piccolo:~/Projects/site     # open a remote project
-otn --line 42 rwendell@piccolo:~/src/x.go
 ```
 
 ## Install
@@ -43,7 +42,6 @@ gh release download --repo rwendell/nvim-otn
 | `otn` | Pick an SSH host, then open the dashboard. |
 | `otn host` | Open the dashboard in the remote home. |
 | `otn host:path` | Open a remote file or directory. |
-| `otn --line N host:path` | Open a file at a line. |
 | `otn --version` | Print the version. |
 
 The host is an alias from `~/.ssh/config` or `user@host`.

@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-var version = "0.3.1"
+var version = "0.4.0"
 
 func shellQuote(value string) string {
 	return "'" + strings.ReplaceAll(value, "'", `'\''`) + "'"
@@ -150,18 +150,14 @@ func sshCommand(host, remoteCommand string) *exec.Cmd {
 	return exec.Command("ssh", "-t", host, remoteCommand)
 }
 
-func buildRemoteCommand(target string, line int) string {
+func buildRemoteCommand(target string) string {
 	if target == "" {
 		return "exec nvim"
 	}
 
 	p := remotePathExpr(target)
-	lineArg := ""
-	if line > 0 {
-		lineArg = fmt.Sprintf("+%d ", line)
-	}
-	return fmt.Sprintf(`if [ -d %s ]; then cd %s && exec nvim .; elif [ -e %s ]; then cd "$(dirname %s)" && exec nvim %s"$(basename %s)"; else echo "otn: not found: %s" >&2; exit 1; fi`,
-		p, p, p, p, lineArg, p, p)
+	return fmt.Sprintf(`if [ -d %s ]; then cd %s && exec nvim .; elif [ -e %s ]; then cd "$(dirname %s)" && exec nvim "$(basename %s)"; else echo "otn: not found: %s" >&2; exit 1; fi`,
+		p, p, p, p, p, p)
 }
 
 func execute(host, remoteCommand string) error {
@@ -182,7 +178,6 @@ func run(args []string) error {
 	fs := flag.NewFlagSet("otn", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
 	var (
-		line        = fs.Int("line", 0, "line number to open (requires a file path)")
 		showVersion = fs.Bool("version", false, "print version")
 	)
 	fs.Usage = func() {
@@ -199,7 +194,6 @@ func run(args []string) error {
 		example("otn", "pick a host, then open the dashboard")
 		example("otn host", "dashboard in the remote home")
 		example("otn host:~/Projects/site", "open a remote project")
-		example("otn --line 42 host:~/src/x.go", "open a file at a line")
 		fmt.Fprintln(out, "")
 		fmt.Fprintln(out, "Flags:")
 		fs.PrintDefaults()
@@ -214,10 +208,6 @@ func run(args []string) error {
 		fmt.Println(version)
 		return nil
 	}
-	if *line < 0 {
-		return fmt.Errorf("--line must be positive")
-	}
-
 	rest := fs.Args()
 	if len(rest) > 1 {
 		return fmt.Errorf("expected at most one ssh-host[:path]")
@@ -243,11 +233,7 @@ func run(args []string) error {
 			return nil
 		}
 	}
-	if target == "" && *line > 0 {
-		return fmt.Errorf("--line requires a file path")
-	}
-
-	return execute(host, buildRemoteCommand(target, *line))
+	return execute(host, buildRemoteCommand(target))
 }
 
 func main() {

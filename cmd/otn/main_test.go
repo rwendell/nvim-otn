@@ -70,16 +70,16 @@ func TestSSHHostsFrom(t *testing.T) {
 }
 
 func TestBuildRemoteCommand(t *testing.T) {
-	if got := buildRemoteCommand("", 0); got != "exec nvim" {
+	if got := buildRemoteCommand(""); got != "exec nvim" {
 		t.Fatalf("dashboard command = %q", got)
 	}
 
-	cmd := buildRemoteCommand("~/Projects/foo", 12)
+	cmd := buildRemoteCommand("~/Projects/foo")
 	if !strings.Contains(cmd, `cd "$HOME"/'Projects/foo'`) {
 		t.Fatalf("command does not cd to target: %s", cmd)
 	}
-	if !strings.Contains(cmd, `exec nvim +12 "$(basename "$HOME"/'Projects/foo')"`) {
-		t.Fatalf("command does not open the line: %s", cmd)
+	if !strings.Contains(cmd, `exec nvim "$(basename "$HOME"/'Projects/foo')"`) {
+		t.Fatalf("command does not open the file: %s", cmd)
 	}
 	if !strings.Contains(cmd, `[ -d`) {
 		t.Fatalf("command does not distinguish directories: %s", cmd)
