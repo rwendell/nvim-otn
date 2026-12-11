@@ -1,5 +1,7 @@
 # nvim-otn
 
+[![Go Reference](https://pkg.go.dev/badge/github.com/rwendell/nvim-otn.svg)](https://pkg.go.dev/github.com/rwendell/nvim-otn)
+
 `otn` opens Neovim on an SSH host. With no path it opens the dashboard in the
 remote home; `host:path` opens a specific file or directory. No config file,
 daemon, or session manager.
@@ -28,12 +30,15 @@ install -m 755 otn ~/.local/bin/otn
 Requires Go 1.22+, SSH, Neovim on the remote host, and `fzf` for the host
 picker.
 
-Tagged releases also publish `otn-<version>-<os>-<arch>` binaries. On a
-machine without Go:
+Without Go, download a release archive and install the binary:
 
 ```sh
-gh release download --repo rwendell/nvim-otn
+gh release download --repo rwendell/nvim-otn --pattern 'otn-*-linux-amd64.tar.gz' --dir /tmp/otn
+tar -xzf /tmp/otn/otn-*.tar.gz -C /tmp/otn
+install -m 755 /tmp/otn/otn ~/.local/bin/otn
 ```
+
+Windows releases are `.zip`; macOS/Linux are `.tar.gz`.
 
 ## Usage
 
