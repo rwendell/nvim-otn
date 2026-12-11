@@ -33,7 +33,7 @@ Tagged releases also publish `otn-<version>-<os>-<arch>` binaries. On a
 machine without Go:
 
 ```sh
-gh release download v0.3.0 --repo rwendell/nvim-otn
+gh release download --repo rwendell/nvim-otn
 ```
 
 ## Usage

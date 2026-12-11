@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-var version = "0.3.0"
+var version = "0.3.1"
 
 func shellQuote(value string) string {
 	return "'" + strings.ReplaceAll(value, "'", `'\''`) + "'"
@@ -182,19 +182,32 @@ func run(args []string) error {
 	fs := flag.NewFlagSet("otn", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
 	var (
-		line        = fs.Int("line", 0, "line to open in a file")
+		line        = fs.Int("line", 0, "line number to open (requires a file path)")
 		showVersion = fs.Bool("version", false, "print version")
 	)
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "Usage: otn [flags] [ssh-host][:path]")
-		fmt.Fprintln(fs.Output(), "")
-		fmt.Fprintln(fs.Output(), "Open Neovim on an SSH host. With no path, Neovim starts in the remote")
-		fmt.Fprintln(fs.Output(), "home and shows the dashboard; host:path opens a specific file or directory.")
-		fmt.Fprintln(fs.Output(), "Hosts come from ~/.ssh/config.")
-		fmt.Fprintln(fs.Output(), "")
+		out := fs.Output()
+		fmt.Fprintln(out, "Usage: otn [flags] [host[:path]]")
+		fmt.Fprintln(out, "")
+		fmt.Fprintln(out, "Open Neovim on an SSH host. No path opens the dashboard in the")
+		fmt.Fprintln(out, "remote home; host:path opens a file or directory.")
+		fmt.Fprintln(out, "")
+		fmt.Fprintln(out, "Examples:")
+		example := func(invocation, desc string) {
+			fmt.Fprintf(out, "  %-30s %s\n", invocation, desc)
+		}
+		example("otn", "pick a host, then open the dashboard")
+		example("otn host", "dashboard in the remote home")
+		example("otn host:~/Projects/site", "open a remote project")
+		example("otn --line 42 host:~/src/x.go", "open a file at a line")
+		fmt.Fprintln(out, "")
+		fmt.Fprintln(out, "Flags:")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return nil
+		}
 		return err
 	}
 	if *showVersion {
