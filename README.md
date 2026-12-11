@@ -1,9 +1,9 @@
 # nvim-otn
 
 `otn` opens Neovim on an SSH host. With no path it starts Neovim in the remote
-home directory, so your normal dashboard appears; with a path it jumps straight
-to that file or directory. It removes the `ssh host`, `cd`, `nvim` sequence
-without a daemon, a multiplexer, or a persistent session.
+home, so your normal dashboard appears; with a path it jumps straight to that
+file or directory. It does not need a daemon, a multiplexer, a config file, or a
+persistent session.
 
 The command is `otn`; the repository is `nvim-otn`.
 
@@ -29,7 +29,8 @@ or, with no path, just:
 otn rwendell@piccolo
 ```
 
-which lands in the remote home and shows the Snacks dashboard.
+which lands in the remote home and shows the Snacks dashboard. The dashboard is
+also how you browse projects; there is no separate project picker or list.
 
 ## Install
 
@@ -51,60 +52,45 @@ Requirements:
 - Go 1.22+ to build.
 - SSH hosts in `~/.ssh/config`.
 - Neovim on the remote host.
-- `fzf` locally for the host/project pickers.
+- `fzf` locally for the host picker.
 
 ## Usage
 
 ```sh
-otn                                    # pick a host, then open Neovim (dashboard)
-otn rwendell@piccolo                   # open Neovim in the remote home
-otn rwendell@piccolo:/projects/xyz     # open a remote path
-otn piccolo nvim-otn                   # host + project under ~/Projects
-otn --host piccolo /path/to/file       # explicit host flag
-otn --pick piccolo                     # pick a project under ~/Projects
-otn --list piccolo                     # list projects
-otn --shell piccolo                    # shell in the remote home
-otn --line 42 piccolo:/path/to/file    # open a file at a line
+otn                                      # pick a host, then open Neovim (dashboard)
+otn rwendell@piccolo                     # dashboard in the remote home
+otn rwendell@piccolo:~/Projects/nvim-otn # open a remote path
+otn rwendell@piccolo:/projects/xyz       # absolute remote path
+otn rwendell@piccolo:Projects/nvim-otn   # path relative to the remote home
+otn --line 42 rwendell@piccolo:~/Projects/foo/src/main.go
 ```
 
 Hosts and paths:
 
-- `host` is any SSH target: an alias from `~/.ssh/config` or `user@host`.
-- `host:path` uses scp-like syntax. The path can be absolute, `~/...`, or
-  relative to the remote home.
-- With no path, `otn` runs `nvim` with no arguments in the SSH login directory.
-  It does not `cd` anywhere, so your dashboard starts normally.
-- A second positional after a plain host is treated as a project under
-  `remote_root` (default `~/Projects`).
-- Shell globs like `**` are expanded by your local shell and are not remote
-  paths; quote them or use a concrete path.
-
-Defaults live in flags instead of a config file:
-
-| Flag | Default |
-| --- | --- |
-| `--remote-root` | `~/Projects` |
-| `--local-root` | `~/Projects` |
-| `--nvim` | `nvim` |
-| `--picker` | `fzf` |
-
-`--local-root` is used to map an existing local path to the remote project
-tree. The remote Neovim config owns the file browser, plugins, LSP, and
-formatting; `otn` only chooses the directory or file.
+- The host is any SSH target: an alias from `~/.ssh/config` or `user@host`.
+- `host:path` is scp-like. The path is passed to the remote shell as written:
+  relative paths start in the remote home, `~/...` is the home, and `/...` is
+  absolute. There is no hidden `~/Projects` root or local/remote mapping.
+- With no path, `otn` runs `nvim` with no arguments and no `cd`, so your
+  dashboard starts normally.
+- Shell globs like `**` are expanded by your local shell, not the remote one.
+  Use a concrete remote path.
 
 ## Why not a Neovim plugin?
 
 `otn` is a launcher, not an editor component. It needs to work from a shell, a
-browser-only device, code-server, and cron/scripts. A Neovim plugin would only
-wrap this CLI and would require a local Neovim before it could launch a remote
-one. A small `:Otn` command could call the binary later, but the CLI is the
-source of truth.
+browser-only device, code-server, and scripts. A Neovim plugin would only wrap
+this CLI and would require a local Neovim before it could launch a remote one.
+A small `:Otn` command could call the binary later, but the CLI is the source of
+truth.
 
 ## Non-goals
 
 - Session persistence or reconnects.
+- Project pickers, lists, shell mode, or a hidden project root. The dashboard
+  and `ssh` already cover those.
 - File syncing or a mounted filesystem.
-- A browser UI. Use code-server, ttyd, or a Neovim web frontend for that.
+- A browser UI. Use code-server or a Neovim web frontend for that.
 - Reimplementing SSH. Hosts, keys, `ControlMaster`, `ProxyJump`, and Tailscale
   stay in your SSH config.
 
@@ -112,5 +98,5 @@ See [docs/design.md](docs/design.md) for the design and open questions.
 
 ## Status
 
-Early `0.2.0`. Host/path parsing, SSH host discovery, the dashboard default,
-project picking, shell mode, and path mapping are covered by unit tests.
+`0.3.0`. Host discovery, `host:path` parsing, the dashboard default, and the
+remote command are covered by unit tests.
