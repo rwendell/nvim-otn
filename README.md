@@ -1,8 +1,8 @@
-# nvim-hop
+# nvim-jaunt
 
-`hop` opens a remote project in Neovim + [oil.nvim](https://github.com/stevearc/oil.nvim) over SSH. It removes the usual `ssh host`, `cd`, `nvim` sequence without adding a daemon, a multiplexer, or a persistent session.
+`jaunt` opens a remote project in Neovim + [oil.nvim](https://github.com/stevearc/oil.nvim) over SSH. It removes the usual `ssh host`, `cd`, `nvim` sequence without adding a daemon, a multiplexer, or a persistent session.
 
-The command is `hop`; the repository is `nvim-hop`.
+The command is `jaunt`; the repository is `nvim-jaunt`.
 
 ## Why
 
@@ -10,14 +10,14 @@ The manual workflow is:
 
 ```sh
 ssh piccolo
-cd ~/Projects/nvim-hop
+cd ~/Projects/nvim-jaunt
 nvim
 ```
 
-`hop` makes that:
+`jaunt` makes that:
 
 ```sh
-hop nvim-hop
+jaunt nvim-jaunt
 ```
 
 or, with no arguments, opens a local picker over the projects under the remote `~/Projects`.
@@ -25,15 +25,15 @@ or, with no arguments, opens a local picker over the projects under the remote `
 ## Install
 
 ```sh
-go install github.com/rwendell/nvim-hop/cmd/hop@latest
+go install github.com/rwendell/nvim-jaunt/cmd/jaunt@latest
 ```
 
 The repository is private, so set `GOPRIVATE=github.com/rwendell/*` or build from a clone:
 
 ```sh
-git clone git@github.com:rwendell/nvim-hop.git
-cd nvim-hop
-go build -o ~/.local/bin/hop ./cmd/hop
+git clone git@github.com:rwendell/nvim-jaunt.git
+cd nvim-jaunt
+go build -o ~/.local/bin/jaunt ./cmd/jaunt
 ```
 
 Requirements:
@@ -45,7 +45,7 @@ Requirements:
 
 ## Configure
 
-`~/.config/hop/config.toml`:
+`~/.config/jaunt/config.toml`:
 
 ```toml
 host = "piccolo"
@@ -60,15 +60,15 @@ All keys are optional. `remote_root` is the directory listed by the picker. `loc
 ## Usage
 
 ```sh
-hop                     # pick a project under remote_root
-hop nvim-hop            # open ~/Projects/nvim-hop
-hop .                   # map the current local directory under local_root
-hop ~/Projects/foo      # remote path
-hop --list              # print projects under remote_root
-hop --shell nvim-hop    # open a shell in the project instead of Neovim
-hop --line 42 ~/Projects/nvim-hop/cmd/hop/main.go  # open a file at a line
-hop --no-pick           # open remote_root without the picker
-hop --host redeye       # override the configured host
+jaunt                     # pick a project under remote_root
+jaunt nvim-jaunt            # open ~/Projects/nvim-jaunt
+jaunt .                   # map the current local directory under local_root
+jaunt ~/Projects/foo      # remote path
+jaunt --list              # print projects under remote_root
+jaunt --shell nvim-jaunt    # open a shell in the project instead of Neovim
+jaunt --line 42 ~/Projects/nvim-jaunt/cmd/jaunt/main.go  # open a file at a line
+jaunt --no-pick           # open remote_root without the picker
+jaunt --host redeye       # override the configured host
 ```
 
 Path rules:
@@ -77,7 +77,7 @@ Path rules:
 - `/absolute` and `~/path` are remote paths.
 - Anything else is treated as a project name under `remote_root`.
 
-The remote command checks that the target exists, then runs Neovim in the directory or opens the file. The exit code and terminal belong to Neovim; when it exits, `hop` exits.
+The remote command checks that the target exists, then runs Neovim in the directory or opens the file. The exit code and terminal belong to Neovim; when it exits, `jaunt` exits.
 
 ## Non-goals
 

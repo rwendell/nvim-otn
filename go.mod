@@ -1,4 +1,4 @@
-module github.com/rwendell/nvim-hop
+module github.com/rwendell/nvim-jaunt
 
 go 1.22
 
