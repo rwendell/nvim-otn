@@ -12,7 +12,7 @@ nvim
 
 oil.nvim handles browsing once Neovim is running, but the connection, project selection, and path mapping are manual. The alternative — running Neovim locally and editing remote files — loses the server-side toolchain and requires a file-sharing layer.
 
-`nvim-jaunt` is a small launcher for the first workflow. It deliberately does not keep sessions alive; when Neovim exits, the SSH session exits.
+`nvim-otn` is a small launcher for the first workflow. It deliberately does not keep sessions alive; when Neovim exits, the SSH session exits.
 
 ## Goals
 
@@ -34,22 +34,22 @@ oil.nvim handles browsing once Neovim is running, but the connection, project se
 ## UX
 
 ```
-jaunt                      pick a project under remote_root
-jaunt PROJECT              open remote_root/PROJECT
-jaunt .                    map the current local directory to the remote
-jaunt ~/path               remote path
-jaunt --list               print projects
-jaunt --shell PROJECT      shell in the project directory
-jaunt --line N PATH        open a file at a line
-jaunt --host NAME          override the SSH host
-jaunt --no-pick            open remote_root without a picker
+otn                      pick a project under remote_root
+otn PROJECT              open remote_root/PROJECT
+otn .                    map the current local directory to the remote
+otn ~/path               remote path
+otn --list               print projects
+otn --shell PROJECT      shell in the project directory
+otn --line N PATH        open a file at a line
+otn --host NAME          override the SSH host
+otn --no-pick            open remote_root without a picker
 ```
 
 The default flow is the picker. It lists immediate child directories of `remote_root` over SSH, feeds them to local `fzf`, and launches Neovim in the chosen directory. If the remote directory has no projects, it opens the root.
 
 ## Architecture
 
-1. Load `~/.config/jaunt/config.toml`.
+1. Load `~/.config/otn/config.toml`.
 2. Resolve the target:
    - remote path if it starts with `/` or `~/`;
    - local path under `local_root` mapped to `remote_root`;
@@ -87,15 +87,13 @@ Examples with both roots set to `~/Projects`:
 
 ## Name
 
-Repository: `nvim-jaunt`. Binary: `jaunt`.
+Repository: `nvim-otn`. Binary: `otn` (over the network).
 
-The original name, `hop`, was avoided because `smoka7/hop.nvim` is the
-established Hop motion plugin; in Neovim conversations “hop” means that plugin,
-not a remote launcher. `outpost.nvim` already covers remote machine
-development, `roam` is associated with org-roam.nvim, and `trek` is already a
-binary in Fedora's bsd-games package.
+The name is unique in the Neovim ecosystem: `hop` is the Hop motion plugin,
+`outpost.nvim` is remote machine development, `roam` is associated with
+org-roam.nvim, and `trek` is already a binary in Fedora's bsd-games package.
 
-`jaunt` has no Neovim project, no Fedora `/usr/bin/jaunt`, and no binary on
-piccolo, macchiato, or redeye. The npm `jaunt` package is a JavaScript utility,
-not a CLI. The `nvim-` prefix matches tools like `nvim-remote` and `nvim-qt`;
-the `.nvim` suffix would imply a Lua plugin loaded inside Neovim.
+No `otn` command exists on piccolo, macchiato, or redeye, Fedora has no
+`/usr/bin/otn`, and there is no `otn` npm package or `otn nvim` project. The
+`nvim-` prefix matches tools like `nvim-remote` and `nvim-qt`; the `.nvim`
+suffix would imply a Lua plugin loaded inside Neovim.

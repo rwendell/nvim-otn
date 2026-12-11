@@ -41,7 +41,7 @@ func configPath(explicit string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "jaunt", "config.toml"), nil
+	return filepath.Join(dir, "otn", "config.toml"), nil
 }
 
 func loadConfig(explicit string) (Config, error) {
@@ -146,7 +146,7 @@ func pickProject(picker string, projects []string) (string, error) {
 	if picker == "" {
 		picker = "fzf"
 	}
-	cmd := exec.Command(picker, "--prompt", "jaunt> ")
+	cmd := exec.Command(picker, "--prompt", "otn> ")
 	cmd.Stdin = strings.NewReader(strings.Join(projects, "\n") + "\n")
 	cmd.Stderr = os.Stderr
 	out, err := cmd.Output()
@@ -162,7 +162,7 @@ func pickProject(picker string, projects []string) (string, error) {
 func buildRemoteCommand(cfg Config, target string, line int, shellMode bool) string {
 	p := remotePathExpr(target)
 	if shellMode {
-		return fmt.Sprintf(`if [ -d %s ]; then cd %s && exec "$SHELL"; elif [ -e %s ]; then cd "$(dirname %s)" && exec "$SHELL"; else echo "jaunt: not found: %s" >&2; exit 1; fi`,
+		return fmt.Sprintf(`if [ -d %s ]; then cd %s && exec "$SHELL"; elif [ -e %s ]; then cd "$(dirname %s)" && exec "$SHELL"; else echo "otn: not found: %s" >&2; exit 1; fi`,
 			p, p, p, p, p)
 	}
 	lineArg := ""
@@ -170,7 +170,7 @@ func buildRemoteCommand(cfg Config, target string, line int, shellMode bool) str
 		lineArg = fmt.Sprintf("+%d ", line)
 	}
 	nvim := shellQuote(cfg.Nvim)
-	return fmt.Sprintf(`if [ -d %s ]; then cd %s && exec %s .; elif [ -e %s ]; then cd "$(dirname %s)" && exec %s %s"$(basename %s)"; else echo "jaunt: not found: %s" >&2; exit 1; fi`,
+	return fmt.Sprintf(`if [ -d %s ]; then cd %s && exec %s .; elif [ -e %s ]; then cd "$(dirname %s)" && exec %s %s"$(basename %s)"; else echo "otn: not found: %s" >&2; exit 1; fi`,
 		p, p, nvim, p, p, nvim, lineArg, p, p)
 }
 
@@ -189,11 +189,11 @@ func execute(cfg Config, remoteCommand string) error {
 }
 
 func run(args []string) error {
-	fs := flag.NewFlagSet("jaunt", flag.ContinueOnError)
+	fs := flag.NewFlagSet("otn", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
 	var (
 		host        = fs.String("host", "", "SSH host (default: host from config)")
-		configFile  = fs.String("config", "", "config file (default: ~/.config/jaunt/config.toml)")
+		configFile  = fs.String("config", "", "config file (default: ~/.config/otn/config.toml)")
 		list        = fs.Bool("list", false, "list remote projects and exit")
 		noPick      = fs.Bool("no-pick", false, "open the remote root instead of picking a project")
 		shellMode   = fs.Bool("shell", false, "open a shell instead of Neovim")
@@ -201,7 +201,7 @@ func run(args []string) error {
 		showVersion = fs.Bool("version", false, "print version")
 	)
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "Usage: jaunt [flags] [project|path]")
+		fmt.Fprintln(fs.Output(), "Usage: otn [flags] [project|path]")
 		fmt.Fprintln(fs.Output(), "")
 		fmt.Fprintln(fs.Output(), "Open a remote project in Neovim + oil.nvim over SSH.")
 		fmt.Fprintln(fs.Output(), "")
@@ -278,14 +278,14 @@ func run(args []string) error {
 func mustConfigPath(explicit string) string {
 	file, err := configPath(explicit)
 	if err != nil {
-		return "~/.config/jaunt/config.toml"
+		return "~/.config/otn/config.toml"
 	}
 	return file
 }
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
-		fmt.Fprintln(os.Stderr, "jaunt:", err)
+		fmt.Fprintln(os.Stderr, "otn:", err)
 		os.Exit(1)
 	}
 }
