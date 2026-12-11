@@ -87,4 +87,13 @@ Examples with both roots set to `~/Projects`:
 
 ## Name
 
-Repository: `nvim-hop`. Binary: `hop`. No `hop` command was present on piccolo, macchiato, or redeye, and Fedora has no `/usr/bin/hop`. The npm `hop` package is unrelated; there is also a small `hop-cli` project, but neither is installed here.
+Repository: `nvim-hop`. Binary: `hop`.
+
+`hop.nvim` was avoided because `smoka7/hop.nvim` is an established Neovim
+motion plugin, and the `.nvim` suffix implies a Lua plugin loaded inside
+Neovim rather than an external CLI. The `nvim-` prefix matches tools like
+`nvim-remote` and `nvim-qt`.
+
+No `hop` command was present on piccolo, macchiato, or redeye, and Fedora has
+no `/usr/bin/hop`. The npm `hop` package is unrelated; there is also a small
+`hop-cli` project, but neither is installed here.
