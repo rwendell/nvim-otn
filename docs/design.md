@@ -10,7 +10,7 @@ cd ~/Projects/some-project
 nvim
 ```
 
-oil.nvim handles browsing once Neovim is running, but the connection, project selection, and path mapping are manual. The alternative — running Neovim locally and editing remote files — loses the server-side toolchain and requires a file-sharing layer.
+Your file browser handles navigation once Neovim is running, but the connection, project selection, and path mapping are manual. The alternative — running Neovim locally and editing remote files — loses the server-side toolchain and requires a file-sharing layer.
 
 `nvim-otn` is a small launcher for the first workflow. It deliberately does not keep sessions alive; when Neovim exits, the SSH session exits.
 
@@ -29,7 +29,7 @@ oil.nvim handles browsing once Neovim is running, but the connection, project se
 - File sync, SSHFS, or a remote language-server protocol.
 - A GUI or browser UI.
 - Managing SSH keys, hosts, or authentication.
-- Replacing oil.nvim. oil.nvim still does the browsing inside Neovim.
+- Replacing your file browser. The remote Neovim config owns that.
 
 ## UX
 
@@ -61,7 +61,7 @@ The default flow is the picker. It lists immediate child directories of `remote_
    - `--shell`: same `cd`, then `exec "$SHELL"`
 5. Run `ssh -t <host> <remote command>` with the user's terminal attached.
 
-No state is written except the binary and config. The remote Neovim uses its normal config and plugins, so oil.nvim, LSP, and formatting are unchanged.
+No state is written except the binary and config. The remote Neovim uses its normal config and plugins, so the file browser, LSP, and formatting are unchanged.
 
 ## Path mapping
 

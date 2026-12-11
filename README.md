@@ -1,6 +1,6 @@
 # nvim-otn
 
-`otn` opens a remote project in Neovim + [oil.nvim](https://github.com/stevearc/oil.nvim) over SSH. It removes the usual `ssh host`, `cd`, `nvim` sequence without adding a daemon, a multiplexer, or a persistent session.
+`otn` opens a remote project in Neovim over SSH. It removes the usual `ssh host`, `cd`, `nvim` sequence without adding a daemon, a multiplexer, or a persistent session. The file browser is whatever your Neovim config uses; oil.nvim and mini.files are both fine.
 
 The command is `otn`; the repository is `nvim-otn`.
 
@@ -40,7 +40,7 @@ Requirements:
 
 - Go 1.22+ to build.
 - An SSH host in `~/.ssh/config` (the examples use `piccolo`).
-- Neovim and oil.nvim on the remote host.
+- Neovim on the remote host, with the config and plugins you normally use.
 - `fzf` locally for the project picker.
 
 ## Configure
