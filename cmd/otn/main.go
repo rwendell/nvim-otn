@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-const version = "0.3.0"
+var version = "0.3.0"
 
 func shellQuote(value string) string {
 	return "'" + strings.ReplaceAll(value, "'", `'\''`) + "'"

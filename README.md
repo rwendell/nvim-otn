@@ -30,6 +30,13 @@ install -m 755 otn ~/.local/bin/otn
 Requires Go 1.22+, SSH, Neovim on the remote host, and `fzf` for the host
 picker.
 
+Tagged releases also publish `otn-<version>-<os>-<arch>` binaries. On a
+machine without Go:
+
+```sh
+gh release download v0.3.0 --repo rwendell/nvim-otn
+```
+
 ## Usage
 
 | Command | Result |
