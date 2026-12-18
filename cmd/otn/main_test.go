@@ -69,6 +69,25 @@ func TestSSHHostsFrom(t *testing.T) {
 	}
 }
 
+func TestDropLocalHost(t *testing.T) {
+	hosts := []string{"macchiato", "affogato", "piccolo"}
+	cases := []struct {
+		local string
+		want  string
+	}{
+		{"macchiato", "affogato,piccolo"},
+		{"Macchiato.lan", "affogato,piccolo"},
+		{"piccolo", "macchiato,affogato"},
+		{"", "macchiato,affogato,piccolo"},
+	}
+	for _, c := range cases {
+		got := strings.Join(dropLocalHost(hosts, c.local), ",")
+		if got != c.want {
+			t.Errorf("dropLocalHost(%v, %q) = %q, want %q", hosts, c.local, got, c.want)
+		}
+	}
+}
+
 func TestBuildRemoteCommand(t *testing.T) {
 	if got := buildRemoteCommand(""); got != "exec nvim" {
 		t.Fatalf("dashboard command = %q", got)

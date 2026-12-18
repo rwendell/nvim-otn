@@ -65,8 +65,8 @@ There is no hidden project root.
 ## Hosts
 
 `otn` reads `~/.ssh/config` and follows `Include` files. Wildcard `Host`
-patterns are skipped. With no arguments it shows concrete aliases in `fzf`;
-with an explicit host it goes straight to SSH.
+patterns and the current machine's hostname are skipped. With no arguments it
+shows concrete aliases in `fzf`; with an explicit host it goes straight to SSH.
 
 ## Build
 

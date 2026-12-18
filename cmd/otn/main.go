@@ -124,12 +124,37 @@ func sshHostsFrom(sshDir string) ([]string, error) {
 	return hosts, nil
 }
 
+// dropLocalHost removes the current machine from the picker so otn never
+// offers to ssh into itself.
+func dropLocalHost(hosts []string, local string) []string {
+	local = strings.ToLower(strings.TrimSpace(local))
+	if i := strings.IndexByte(local, '.'); i >= 0 {
+		local = local[:i]
+	}
+	if local == "" {
+		return hosts
+	}
+	kept := make([]string, 0, len(hosts))
+	for _, host := range hosts {
+		if strings.ToLower(host) == local {
+			continue
+		}
+		kept = append(kept, host)
+	}
+	return kept
+}
+
 func sshHosts() ([]string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return nil, err
 	}
-	return sshHostsFrom(filepath.Join(home, ".ssh"))
+	hosts, err := sshHostsFrom(filepath.Join(home, ".ssh"))
+	if err != nil {
+		return nil, err
+	}
+	local, _ := os.Hostname()
+	return dropLocalHost(hosts, local), nil
 }
 
 func pick(picker string, options []string, prompt string) (string, error) {
